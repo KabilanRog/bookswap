@@ -1,0 +1,31 @@
+<div class="book-card h-100">
+    <a href="{% url 'book_detail' book.pk %}" class="book-card-link">
+        <div class="book-card-img">
+            {% if book.image %}
+                <img src="{{ book.image.url }}" alt="{{ book.title }}">
+            {% else %}
+                <div class="book-placeholder">
+                    <i class="bi bi-book"></i>
+                </div>
+            {% endif %}
+            <span class="badge-condition condition-{{ book.condition }}">{{ book.get_condition_display }}</span>
+            {% if book.discount_percentage %}
+            <span class="badge-discount">-{{ book.discount_percentage }}%</span>
+            {% endif %}
+        </div>
+        <div class="book-card-body">
+            <div class="book-category-tag">{{ book.get_category_display }}</div>
+            <h6 class="book-title">{{ book.title|truncatechars:50 }}</h6>
+            <p class="book-author">by {{ book.author }}</p>
+            <div class="book-price-row">
+                <span class="book-price">₹{{ book.price }}</span>
+                {% if book.original_price %}
+                <span class="book-original-price">₹{{ book.original_price }}</span>
+                {% endif %}
+            </div>
+            <div class="book-seller">
+                <i class="bi bi-person-circle"></i> {{ book.seller.username }}
+            </div>
+        </div>
+    </a>
+</div>

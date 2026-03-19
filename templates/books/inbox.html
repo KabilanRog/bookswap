@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Inbox — BookSwap{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2 class="section-title"><i class="bi bi-chat-dots"></i> Messages</h2>
+    <ul class="nav nav-tabs mb-4" id="inboxTabs">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#received">
+                Received <span class="badge bg-warning text-dark">{{ received.count }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#sent">
+                Sent <span class="badge bg-secondary">{{ sent.count }}</span>
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="received">
+            {% if received %}
+            {% for msg in received %}
+            <div class="inbox-item {% if not msg.is_read %}unread{% endif %}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>{{ msg.sender.username }}</strong>
+                        <span class="text-muted mx-2">about</span>
+                        <a href="{% url 'book_detail' msg.book.pk %}">{{ msg.book.title }}</a>
+                    </div>
+                    <small class="text-muted">{{ msg.created_at|timesince }} ago</small>
+                </div>
+                <p class="mt-1 mb-0">{{ msg.content }}</p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state"><i class="bi bi-inbox"></i><h5>No messages yet</h5></div>
+            {% endif %}
+        </div>
+        <div class="tab-pane fade" id="sent">
+            {% if sent %}
+            {% for msg in sent %}
+            <div class="inbox-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted">To:</span> <strong>{{ msg.receiver.username }}</strong>
+                        <span class="text-muted mx-2">about</span>
+                        <a href="{% url 'book_detail' msg.book.pk %}">{{ msg.book.title }}</a>
+                    </div>
+                    <small class="text-muted">{{ msg.created_at|timesince }} ago</small>
+                </div>
+                <p class="mt-1 mb-0">{{ msg.content }}</p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state"><i class="bi bi-send"></i><h5>No sent messages</h5></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }} — BookSwap{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- BOOK IMAGE -->
+        <div class="col-lg-4">
+            <div class="book-detail-img-wrap">
+                {% if book.image %}
+                    <img src="{{ book.image.url }}" alt="{{ book.title }}" class="book-detail-img">
+                {% else %}
+                    <div class="book-detail-placeholder">
+                        <i class="bi bi-book"></i>
+                        <span>No Image</span>
+                    </div>
+                {% endif %}
+                <div class="book-badges mt-3 d-flex gap-2 flex-wrap">
+                    <span class="badge condition-{{ book.condition }} px-3 py-2">{{ book.get_condition_display }}</span>
+                    <span class="badge bg-secondary px-3 py-2">{{ book.get_category_display }}</span>
+                    {% if book.is_sold %}<span class="badge bg-danger px-3 py-2">Sold</span>{% endif %}
+                </div>
+            </div>
+
+            <!-- SELLER INFO -->
+            <div class="seller-card mt-4">
+                <h6 class="mb-3"><i class="bi bi-person-circle"></i> Seller Info</h6>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-lg">{{ book.seller.username|first|upper }}</div>
+                    <div>
+                        <strong>{{ book.seller.get_full_name|default:book.seller.username }}</strong>
+                        <div class="text-muted small">@{{ book.seller.username }}</div>
+                        {% if book.seller.college %}
+                        <div class="text-muted small"><i class="bi bi-building"></i> {{ book.seller.college }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <a href="{% url 'user_profile' book.seller.username %}" class="btn btn-outline-dark btn-sm w-100 mt-3">
+                    View Profile
+                </a>
+            </div>
+        </div>
+
+        <!-- BOOK DETAILS -->
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'category' book.category %}">{{ book.get_category_display }}</a></li>
+                    <li class="breadcrumb-item active">{{ book.title|truncatechars:40 }}</li>
+                </ol>
+            </nav>
+
+            <h1 class="book-detail-title">{{ book.title }}</h1>
+            <p class="book-detail-author">by <strong>{{ book.author }}</strong></p>
+
+            <div class="price-section my-4">
+                <span class="price-big">₹{{ book.price }}</span>
+                {% if book.original_price %}
+                <span class="price-original ms-2">₹{{ book.original_price }}</span>
+                <span class="badge bg-success ms-2">{{ book.discount_percentage }}% OFF</span>
+                {% endif %}
+            </div>
+
+            <div class="book-meta-grid mb-4">
+                {% if book.edition %}
+                <div class="meta-item"><i class="bi bi-layers"></i><span>Edition: {{ book.edition }}</span></div>
+                {% endif %}
+                {% if book.isbn %}
+                <div class="meta-item"><i class="bi bi-upc"></i><span>ISBN: {{ book.isbn }}</span></div>
+                {% endif %}
+                {% if book.subject %}
+                <div class="meta-item"><i class="bi bi-journal-bookmark"></i><span>Subject: {{ book.subject }}</span></div>
+                {% endif %}
+                <div class="meta-item"><i class="bi bi-eye"></i><span>{{ book.views_count }} view{{ book.views_count|pluralize }}</span></div>
+                <div class="meta-item"><i class="bi bi-calendar3"></i><span>Listed {{ book.created_at|timesince }} ago</span></div>
+            </div>
+
+            {% if book.description %}
+            <div class="description-box mb-4">
+                <h6>Description</h6>
+                <p>{{ book.description }}</p>
+            </div>
+            {% endif %}
+
+            <!-- ACTION BUTTONS -->
+            {% if not book.is_sold %}
+            <div class="action-buttons d-flex gap-3 flex-wrap mb-5">
+                {% if user.is_authenticated and user != book.seller %}
+                    <button class="btn btn-warning btn-lg" data-bs-toggle="collapse" data-bs-target="#messageForm">
+                        <i class="bi bi-chat-dots"></i> Contact Seller
+                    </button>
+                    <a href="{% url 'toggle_wishlist' book.pk %}" class="btn btn-outline-danger btn-lg">
+                        {% if in_wishlist %}
+                            <i class="bi bi-heart-fill"></i> Wishlisted
+                        {% else %}
+                            <i class="bi bi-heart"></i> Wishlist
+                        {% endif %}
+                    </a>
+                {% elif user == book.seller %}
+                    <a href="{% url 'edit_book' book.pk %}" class="btn btn-outline-dark btn-lg">
+                        <i class="bi bi-pencil"></i> Edit Listing
+                    </a>
+                    <a href="{% url 'mark_sold' book.pk %}" class="btn btn-success btn-lg">
+                        <i class="bi bi-check-circle"></i> Mark as Sold
+                    </a>
+                    <a href="{% url 'delete_book' book.pk %}" class="btn btn-outline-danger btn-lg">
+                        <i class="bi bi-trash"></i> Delete
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-warning btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Login to Contact
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- MESSAGE FORM -->
+            {% if user.is_authenticated and user != book.seller %}
+            <div class="collapse mb-4" id="messageForm">
+                <div class="message-form-card">
+                    <h6><i class="bi bi-chat-dots"></i> Send Message to Seller</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ message_form.content }}
+                        <button type="submit" class="btn btn-warning mt-2">
+                            <i class="bi bi-send"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="alert alert-danger"><i class="bi bi-x-circle"></i> This book has been sold.</div>
+            {% endif %}
+
+            <!-- MESSAGES (seller view) -->
+            {% if book_messages %}
+            <div class="messages-section mt-4">
+                <h6><i class="bi bi-chat-dots"></i> Messages ({{ book_messages.count }})</h6>
+                {% for msg in book_messages %}
+                <div class="message-bubble {% if msg.sender == user %}msg-sent{% else %}msg-received{% endif %}">
+                    <div class="msg-header">
+                        <strong>{{ msg.sender.username }}</strong>
+                        <span class="text-muted small">{{ msg.created_at|timesince }} ago</span>
+                    </div>
+                    <p class="mb-0">{{ msg.content }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RELATED BOOKS -->
+    {% if related_books %}
+    <div class="mt-5">
+        <h4 class="section-title">More in {{ book.get_category_display }}</h4>
+        <div class="row g-4">
+            {% for b in related_books %}
+            <div class="col-6 col-md-3">
+                {% with book=b %}
+                {% include 'books/book_card.html' %}
+                {% endwith %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

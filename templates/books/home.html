@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}BookSwap — Buy & Sell Textbooks{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-7">
+                <div class="hero-badge mb-3">🎓 Made for Students</div>
+                <h1 class="hero-title">Buy &amp; Sell Used<br><span class="text-highlight">Textbooks</span> Easily</h1>
+                <p class="hero-subtitle">Connect with students from your college. Save up to 70% on textbooks.</p>
+                <form action="{% url 'book_list' %}" method="get" class="hero-search d-flex gap-2 flex-wrap">
+                    <input type="text" name="q" class="form-control form-control-lg flex-grow-1"
+                           placeholder="Search by title, author, subject...">
+                    <button type="submit" class="btn btn-warning btn-lg px-4">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </form>
+                <div class="hero-stats mt-4 d-flex gap-4 flex-wrap">
+                    <div class="stat-item">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Books Listed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">200+</span>
+                        <span class="stat-label">Students</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">70%</span>
+                        <span class="stat-label">Avg Savings</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <div class="hero-illustration">
+                    <i class="bi bi-books"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">Browse by Category</h2>
+        <div class="row g-3">
+            {% for value, label in categories %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'category' value %}" class="category-card">
+                    <div class="category-icon">
+                        {% if value == 'engineering' %}<i class="bi bi-gear-fill"></i>
+                        {% elif value == 'medical' %}<i class="bi bi-heart-pulse-fill"></i>
+                        {% elif value == 'science' %}<i class="bi bi-flask-fill"></i>
+                        {% elif value == 'commerce' %}<i class="bi bi-graph-up-arrow"></i>
+                        {% elif value == 'arts' %}<i class="bi bi-palette-fill"></i>
+                        {% elif value == 'management' %}<i class="bi bi-briefcase-fill"></i>
+                        {% elif value == 'law' %}<i class="bi bi-bank2"></i>
+                        {% else %}<i class="bi bi-book-fill"></i>
+                        {% endif %}
+                    </div>
+                    <span class="category-label">{{ label }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- RECENT BOOKS -->
+<section class="py-5 bg-light-custom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">Recently Listed</h2>
+            <a href="{% url 'book_list' %}" class="btn btn-outline-dark btn-sm">View All →</a>
+        </div>
+        {% if recent_books %}
+        <div class="row g-4">
+            {% for book in recent_books %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include 'books/book_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-book"></i>
+            <h4>No books listed yet</h4>
+            <p>Be the first to list a book!</p>
+            <a href="{% url 'add_book' %}" class="btn btn-warning">List a Book</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section py-5">
+    <div class="container text-center">
+        <h2>Have Books to Sell?</h2>
+        <p class="lead mb-4">List your used textbooks in minutes and earn money from books you no longer need.</p>
+        <a href="{% url 'add_book' %}" class="btn btn-warning btn-lg px-5">
+            <i class="bi bi-plus-circle"></i> List a Book for Free
+        </a>
+    </div>
+</section>
+{% endblock %}
